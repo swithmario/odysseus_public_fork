@@ -23,6 +23,11 @@
 
 ---
 
+> **Native macOS fork contribution.** This fork adds a Swift, AppKit, and
+> WebKit application shell. It uses the current upstream macOS service script
+> and readiness endpoint. See the
+> [native launcher provenance](docs/native_macos_launcher_provenance.md).
+
 ## Quick Start
 
 > `dev` is the default branch and gets the newest changes first. Use [`main`](https://github.com/odysseus-dev/odysseus/tree/main) if you want the more curated branch.

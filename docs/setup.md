@@ -72,11 +72,17 @@ The script also reads `.env` at startup, so `APP_BIND=0.0.0.0` and `APP_PORT`
 set there are picked up automatically without a command-line override each run.
 
 Keep `AUTH_ENABLED=true` (the default) before binding outside loopback. Do not
-expose this port directly to the public internet. To build a clickable app wrapper:
+expose this port directly to the public internet. To build the native macOS app:
 
 ```bash
 ./build-macos-app.sh
 ```
+
+The builder requires macOS 11.3 or later and the Xcode Command Line Tools. It
+creates `dist/Odysseus.app` and `dist/Odysseus.dmg`. It does not replace an
+existing app in `/Applications`. The app uses `start-macos.sh`, waits for
+`/api/ready`, and shows Odysseus in a native WebKit window. It stops only the
+service process that it starts.
 
 <details>
 <summary>Cookbook, GPU, Ollama, and troubleshooting notes</summary>

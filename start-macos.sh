@@ -251,10 +251,19 @@ if [ -z "$ODYSSEUS_NO_OPEN" ] && command -v open >/dev/null 2>&1; then
     POLLER_PID=$!
 fi
 
-# Setup is done — drop the setup-failure handler, and clean up the background
-# opener when the server exits or the user presses Ctrl+C.
+# Setup is done. Track only the processes that this script starts. This lets the
+# native app stop its own service supervisor without stopping a service that was
+# already running before the app opened.
 trap - ERR
-trap '[ -n "$POLLER_PID" ] && kill "$POLLER_PID" 2>/dev/null; [ -n "$APFEL_PID" ] && kill "$APFEL_PID" 2>/dev/null; [ -n "$CHROMA_PID" ] && kill "$CHROMA_PID" 2>/dev/null' EXIT INT TERM
+SERVER_PID=""
+cleanup_owned_services() {
+    [ -n "$POLLER_PID" ] && kill "$POLLER_PID" 2>/dev/null || true
+    [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null || true
+    [ -n "$SERVER_PID" ] && wait "$SERVER_PID" 2>/dev/null || true
+    [ -n "$APFEL_PID" ] && kill "$APFEL_PID" 2>/dev/null || true
+    [ -n "$CHROMA_PID" ] && kill "$CHROMA_PID" 2>/dev/null || true
+}
+trap cleanup_owned_services EXIT INT TERM
 
 echo
 echo "▶ Starting Odysseus — it will open in your browser at $URL"
@@ -263,4 +272,6 @@ if [ -n "$TAILSCALE_URL" ]; then
 fi
 echo "  (this takes a few seconds; press Ctrl+C here to stop)"
 echo
-"$VENV_PY" -m uvicorn app:app --host "$HOST" --port "$PORT"
+"$VENV_PY" -m uvicorn app:app --host "$HOST" --port "$PORT" &
+SERVER_PID=$!
+wait "$SERVER_PID"
